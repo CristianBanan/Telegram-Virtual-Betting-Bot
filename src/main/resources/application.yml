@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: sportbetting-telegram-bot
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sportbetting
+    username: postgres
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN:}
+    username: ${TELEGRAM_BOT_USERNAME:footballvirtualbet_bot}
+    starting-balance: 250.00
+    poll-delay-ms: 3000
+
+football-data:
+  base-url: https://api.football-data.org/v4
+  api-token: ${FOOTBALL_DATA_API_TOKEN:}
+  competition-codes:
+    - PL
+    - PD
+    - SA
+  days-back: 1
+  days-ahead: 10
+  sync-delay-ms: 300000
