@@ -72,7 +72,7 @@ PowerShell example:
 
 ```powershell
 $env:FOOTBALL_DATA_API_TOKEN='your_token_here'
-cd C:\sportbetting-demo\telegram-bot
+cd C:\$PATH_TO_PROJECT_ROOT
 mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
