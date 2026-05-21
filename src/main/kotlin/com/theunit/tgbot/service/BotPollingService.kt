@@ -33,6 +33,7 @@ class BotPollingService(
 
         updates.forEach { update ->
             update.message?.let(commandService::handleMessage)
+            update.callback_query?.let(commandService::handleCallback)
             latest = maxOf(latest, update.update_id)
         }
 

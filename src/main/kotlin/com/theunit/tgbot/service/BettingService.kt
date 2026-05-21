@@ -93,6 +93,41 @@ class BettingService(
         return "Balance: EUR ${scale(user.balance)}"
     }
 
+    @Transactional
+    fun topUpBalance(telegramId: Long, username: String?, amountRaw: String): String {
+        val user = getOrCreateUser(telegramId, username)
+        val amount = scale(amountRaw.toBigDecimalOrNull() ?: throw IllegalArgumentException("Amount must be a number"))
+
+        if (amount <= BigDecimal.ZERO) {
+            throw IllegalArgumentException("Amount must be greater than zero")
+        }
+
+        user.balance = scale(user.balance.add(amount))
+        userRepository.save(user)
+        return "Added EUR $amount to your balance.\nNew balance: EUR ${user.balance}"
+    }
+
+    @Transactional
+    fun withdrawBalance(telegramId: Long, username: String?, amountRaw: String): String {
+        val user = getOrCreateUser(telegramId, username)
+        val amount = scale(amountRaw.toBigDecimalOrNull() ?: throw IllegalArgumentException("Amount must be a number"))
+
+        if (amount <= BigDecimal.ZERO) {
+            throw IllegalArgumentException("Amount must be greater than zero")
+        }
+        if (user.balance < amount) {
+            throw IllegalArgumentException("Insufficient virtual balance")
+        }
+
+        user.balance = scale(user.balance.subtract(amount))
+        userRepository.save(user)
+        return "Withdrawn EUR $amount from your balance.\nNew balance: EUR ${user.balance}"
+    }
+
+    @Transactional(readOnly = true)
+    fun getMatch(matchId: Long): MatchEvent =
+        matchRepository.findById(matchId).orElseThrow { IllegalArgumentException("Match not found") }
+
     @Transactional(readOnly = true)
     fun buildMyBetsMessage(telegramId: Long, username: String?): String {
         val user = getOrCreateUser(telegramId, username)
